@@ -1,4 +1,5 @@
 opa falta algumas coisas p finalizar, checklist aqui
+
 -interface
 -banco de dados
 -swing
