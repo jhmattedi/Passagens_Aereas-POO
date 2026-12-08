@@ -1,6 +1,7 @@
 opa falta algumas coisas p finalizar, checklist aqui
 
--interface
+-interface(swing)
+
 -banco de dados
--swing
+
 -metodo pra gerar pdf do eticket lá
