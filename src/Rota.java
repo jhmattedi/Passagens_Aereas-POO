@@ -2,17 +2,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Rota {
-    public static final int MAX_TRECHOS = 3; //static final pq há um maximo de apenas 3 trechos
+    // limite maximo de 3 trechos (2 conexoes)
+    public static final int MAX_TRECHOS = 3;
     private List<Conexoes> conexoes;
 
     public Rota() {
         this.conexoes = new ArrayList<>();
     }
-    //metodo pra adicionar conexoes
+
     public boolean adicionarConexao(Conexoes trecho) {
         if (conexoes.size() >= MAX_TRECHOS) {
             throw new IllegalStateException("Uma rota pode ter no máximo 2 conexões (3 trechos).");
         }
+        // garante continuidade entre o destino do trecho anterior e a origem do proximo
         if (!conexoes.isEmpty()) {
             Aeroporto ultimoDestino = conexoes.get(conexoes.size() - 1).getDestino();
             if (!ultimoDestino.getSigla().equals(trecho.getOrigem().getSigla())) {
@@ -24,10 +26,10 @@ public class Rota {
 
     public List<Conexoes> getConexoes() { return conexoes; }
 
-    //verificam se origem/destino esta vazio
     public Aeroporto getOrigem() {
         return conexoes.isEmpty() ? null : conexoes.get(0).getOrigem();
     }
+
     public Aeroporto getDestino() {
         return conexoes.isEmpty() ? null : conexoes.get(conexoes.size() - 1).getDestino();
     }
@@ -35,16 +37,16 @@ public class Rota {
     public int getQuantidadeConexoes() {
         return Math.max(0, conexoes.size() - 1);
     }
-    //calcula a distancia total do trajeto
+
+    // soma a distancia de todos os trechos da rota em km
     public double getDistanciaTotal() {
         double total = 0;
         for (Conexoes c : conexoes) {
-            total += c.getDistanciaMilhas();
+            total += c.getDistanciaKm();
         }
         return total;
     }
 
-    //metodo pra imprimir se a rota for vazia ou se a rota estiver normal com todos os voos
     @Override
     public String toString() {
         if (conexoes.isEmpty()) return "Rota vazia";

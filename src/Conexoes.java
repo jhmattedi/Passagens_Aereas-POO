@@ -1,12 +1,12 @@
 public class Conexoes {
     private Aeroporto origem;
     private Aeroporto destino;
-    private double distanciaMilhas;
+    private double distanciaKm;
 
-    public Conexoes(Aeroporto origem, Aeroporto destino, double distanciaMilhas) {
+    public Conexoes(Aeroporto origem, Aeroporto destino, double distanciaKm) {
         this.origem = origem;
         this.destino = destino;
-        this.distanciaMilhas = distanciaMilhas;
+        this.distanciaKm = distanciaKm;
     }
 
     public Aeroporto getOrigem() { return origem; }
@@ -15,12 +15,11 @@ public class Conexoes {
     public Aeroporto getDestino() { return destino; }
     public void setDestino(Aeroporto destino) { this.destino = destino; }
 
-    public double getDistanciaMilhas() { return distanciaMilhas; }
-    public void setDistanciaMilhas(double distanciaMilhas) { this.distanciaMilhas = distanciaMilhas; }
+    public double getDistanciaKm() { return distanciaKm; }
+    public void setDistanciaKm(double distanciaKm) { this.distanciaKm = distanciaKm; }
 
-    //imprimir a sigla da origem pro destino, junto da distancia em milhas
     @Override
     public String toString() {
-        return origem.getSigla() + " -> " + destino.getSigla() + " (" + distanciaMilhas + " milhas)";
+        return origem.getSigla() + " -> " + destino.getSigla() + " (" + distanciaKm + " km)";
     }
 }

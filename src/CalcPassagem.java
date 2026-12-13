@@ -1,19 +1,18 @@
-import java.text.ParseException; //import p caso seja digitado uma data impossivel
-import java.text.SimpleDateFormat; //import q le o texto em um padrao de dia/mes/ano
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Calendar;
-/*import q e basicamente um calendario, depois de termos a data do voo
-é so ''jogar p dentro'' desse calendar
-*/
 import java.util.Date;
 import java.util.List;
 
-//a maioria dos metodos sao static pra conseguir serem ''puxados'' d qualquer lugar do sistema
 public class CalcPassagem {
+    // fator de conversao usado para aplicar a tabela de preco por milha
+    private static final double KM_POR_MILHA = 1.60934;
+
     private static final List<String> FERIADOS_NACIONAIS = Arrays.asList(
             "01/01", "21/04", "01/05", "07/09", "12/10", "02/11", "15/11", "20/11", "25/12"
     );
-    //soma basica de cada trecho, percorre a lista de voo.getrota e vai somando as conexoes
+
     public static double calcularValorTotalVoo(Voo voo) {
         double total = 0.0;
         for (Conexoes trecho : voo.getRota().getConexoes()) {
@@ -21,24 +20,22 @@ public class CalcPassagem {
         }
         return total;
     }
-    //metodo pra calcular o valor de um trecho, chama cada um dos metodos q calcula o preco
+
+    // converte km para milhas antes de aplicar os multiplicadores da formula
     public static double calcularValorTrecho(Conexoes trecho, Voo voo) {
-        double dist = trecho.getDistanciaMilhas();
-        double milha = getPrecoPorMilha(dist);
+        double distMilhas = trecho.getDistanciaKm() / KM_POR_MILHA;
+        double milha = getPrecoPorMilha(distMilhas);
         double per = getFatorPeriodo(voo.getHorario().getData());
         double duffs = getFatorDia(voo.getHorario().getData());
         double ret = getFatorRetorno(voo.getHorario().getIntervaloRetornoDias());
         double proc = getFatorProcura(voo.getPercentualVagas());
 
-        return dist * milha * per * duffs * ret * proc;
+        return distMilhas * milha * per * duffs * ret * proc;
     }
-    /*
-    aqui cada um dos metodos calcula o valor separadamente seguindo o algoritmo dado
-    referente a tudo q muda o valor da passagem
-    */
-    private static double getPrecoPorMilha(double dist) {
-        if (dist <= 500.0) return 0.36;
-        if (dist <= 800.0) return 0.29;
+
+    private static double getPrecoPorMilha(double distMilhas) {
+        if (distMilhas <= 500.0) return 0.36;
+        if (distMilhas <= 800.0) return 0.29;
         return 0.25;
     }
 
@@ -48,6 +45,7 @@ public class CalcPassagem {
             sdf.setLenient(false);
             Date dataVoo = sdf.parse(dataStr);
 
+            // zera a hora do dia atual para calcular a diferenca exata em dias
             Calendar calHoje = Calendar.getInstance();
             calHoje.set(Calendar.HOUR_OF_DAY, 0);
             calHoje.set(Calendar.MINUTE, 0);
@@ -69,6 +67,7 @@ public class CalcPassagem {
         }
     }
 
+    // verifica primeiro se e feriado nacional (dd/MM) e depois se cai no fim de semana
     private static double getFatorDia(String dataStr) {
         if (dataStr != null && dataStr.length() >= 5) {
             String diaMes = dataStr.substring(0, 5);
@@ -87,11 +86,12 @@ public class CalcPassagem {
                 return 1.21;
             }
         } catch (ParseException e) {
-            // Mantém dia útil como padrão
+            // mantem fator de dia util
         }
         return 1.00;
     }
 
+    // diasRetorno <= 0 indica passagem apenas de ida
     private static double getFatorRetorno(int diasRetorno) {
         if (diasRetorno <= 0 || diasRetorno >= 9) return 1.00;
         if (diasRetorno <= 2) return 1.09;
@@ -99,6 +99,7 @@ public class CalcPassagem {
         return 1.02;
     }
 
+    // quanto menos vagas disponiveis, maior o multiplicador
     private static double getFatorProcura(double percentualVagas) {
         if (percentualVagas > 90.0) return 0.75;
         if (percentualVagas >= 70.0) return 0.85;
